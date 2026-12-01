@@ -1,0 +1,32 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: sistema-tickets-cloud
+  datasource:
+    url: jdbc:h2:mem:tickets;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: ""
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create-drop
+  mvc:
+    problemdetails:
+      enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: "${AZURE_ISSUER_URI:https://login.microsoftonline.com/TU_TENANT_ID/v2.0}"
+          audiences: "${AZURE_AUDIENCE:TU_APPLICATION_CLIENT_ID}"
+
+aws:
+  region: "${AWS_REGION:us-east-1}"
+  s3:
+    bucket: "${AWS_S3_BUCKET:mi-bucket-tickets}"
+
+app:
+  cors:
+    allowed-origin-patterns: "${CORS_ALLOWED_ORIGIN_PATTERNS:http://localhost:*,http://127.0.0.1:*}"
