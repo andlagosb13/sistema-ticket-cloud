@@ -5,13 +5,21 @@ spring:
   application:
     name: sistema-tickets-cloud
   datasource:
-    url: jdbc:h2:mem:tickets;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
-    username: sa
-    password: ""
+    url: "${DB_URL:jdbc:h2:mem:tickets;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}"
+    username: "${DB_USERNAME:sa}"
+    password: "${DB_PASSWORD:}"
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: "${JPA_DDL_AUTO:update}"
+  rabbitmq:
+    host: "${RABBITMQ_HOST:localhost}"
+    port: "${RABBITMQ_PORT:5672}"
+    username: "${RABBITMQ_USERNAME:guest}"
+    password: "${RABBITMQ_PASSWORD:guest}"
+    listener:
+      simple:
+        default-requeue-rejected: false
   mvc:
     problemdetails:
       enabled: true
@@ -19,8 +27,8 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: "${AZURE_ISSUER_URI:https://login.microsoftonline.com/TU_TENANT_ID/v2.0}"
-          audiences: "${AZURE_AUDIENCE:TU_APPLICATION_CLIENT_ID}"
+          issuer-uri: "${AZURE_ISSUER_URI:https://login.microsoftonline.com/ebb78ad8-fb56-40a1-b17f-216966908eb1/v2.0}"
+          audiences: "${AZURE_AUDIENCE:d2d14c53-4d32-4b21-ba9b-1003df0d2f35}"
 
 aws:
   region: "${AWS_REGION:us-east-1}"
@@ -30,3 +38,11 @@ aws:
 app:
   cors:
     allowed-origin-patterns: "${CORS_ALLOWED_ORIGIN_PATTERNS:http://localhost:*,http://127.0.0.1:*}"
+  rabbitmq:
+    exchange: tickets.exchange
+    queues:
+      tickets: tickets.creados.queue
+      errores: tickets.errores.queue
+    routing-keys:
+      tickets: tickets.creados
+      errores: tickets.errores

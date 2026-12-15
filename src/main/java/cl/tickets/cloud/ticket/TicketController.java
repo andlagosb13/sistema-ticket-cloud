@@ -3,6 +3,7 @@ package cl.tickets.cloud.ticket;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
+import java.util.Map;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -31,6 +32,19 @@ public class TicketController {
     public ResponseEntity<TicketResponse> crear(@Valid @RequestBody TicketRequest.Crear solicitud) {
         TicketResponse ticket = tickets.crear(solicitud);
         return ResponseEntity.created(URI.create("/api/tickets/" + ticket.id())).body(ticket);
+    }
+
+    @PostMapping("/cola")
+    public ResponseEntity crearPorCola(@Valid @RequestBody TicketRequest.Crear solicitud) {
+        return ResponseEntity.accepted().body(tickets.encolarCreacion(solicitud));
+    }
+
+    @PostMapping("/cola/error-prueba")
+    public ResponseEntity simularErrorCola(@RequestBody Map<String, Object> payload) {
+        tickets.publicarError("PRUEBA_MANUAL", "Evento de fallo enviado a cola de errores", payload);
+        return ResponseEntity.accepted().body(Map.of(
+                "estado", "DERIVADO_A_ERRORES",
+                "cola", "tickets.errores.queue"));
     }
 
     @PostMapping("/{id}/s3")
