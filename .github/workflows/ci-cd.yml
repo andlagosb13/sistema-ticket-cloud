@@ -1,0 +1,41 @@
+name: CI/CD - Sistema Ticket Cloud
+
+on:
+  push:
+    branches: [ main, feat/venta-entradas ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Compilar microservicio tickets
+        run: mvn -B -ntp package -DskipTests
+
+      - name: Compilar bff-service
+        working-directory: ./bff-service
+        run: mvn -B -ntp package -DskipTests
+
+      - name: Compilar api-gateway
+        working-directory: ./api-gateway
+        run: mvn -B -ntp package -DskipTests
+
+      - name: Crear .env dummy y validar docker-compose.yml
+        run: |
+          touch .env
+          docker compose config -q
+
+      - name: Construir imágenes Docker
+        run: docker compose build
