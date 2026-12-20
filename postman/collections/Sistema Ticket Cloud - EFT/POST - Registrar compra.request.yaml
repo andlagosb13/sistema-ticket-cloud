@@ -1,0 +1,7 @@
+$kind: http-request
+url: http://localhost:8080/api/eventos/1/compras
+method: POST
+body:
+  type: json
+  content: "{\r\n  \"cantidad\": 2\r\n}"
+order: 5000
