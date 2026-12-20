@@ -1,32 +1,79 @@
 services:
-  rabbitmq:
-    image: rabbitmq:3-management-alpine
+  rabbitmq-tickets:
+    image: rabbitmq:3-management
     container_name: rabbitmq-tickets
     ports:
       - "5672:5672"
       - "15672:15672"
     environment:
-      RABBITMQ_DEFAULT_USER: guest
-      RABBITMQ_DEFAULT_PASS: guest
+      RABBITMQ_DEFAULT_USER: ${SPRING_RABBITMQ_USERNAME:-guest}
+      RABBITMQ_DEFAULT_PASS: ${SPRING_RABBITMQ_PASSWORD:-guest}
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - cloud-net
 
   tickets:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tickets-service
     env_file:
       - .env
     environment:
-      RABBITMQ_HOST: rabbitmq
-      RABBITMQ_PORT: 5672
-      RABBITMQ_USERNAME: guest
-      RABBITMQ_PASSWORD: guest
+      SERVER_PORT: 8081
+      SPRING_RABBITMQ_HOST: rabbitmq-tickets
     volumes:
       - ./wallet:/app/wallet:ro
+    expose:
+      - "8081"
+    depends_on:
+      rabbitmq-tickets:
+        condition: service_healthy
+    networks:
+      - cloud-net
+
+  bff-service:
+    build:
+      context: ./bff-service
+      dockerfile: Dockerfile
+    container_name: bff-service
+    environment:
+      SERVER_PORT: 8082
+      SPRING_RABBITMQ_HOST: rabbitmq-tickets
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: ${SPRING_RABBITMQ_USERNAME:-guest}
+      SPRING_RABBITMQ_PASSWORD: ${SPRING_RABBITMQ_PASSWORD:-guest}
+    expose:
+      - "8082"
+    depends_on:
+      rabbitmq-tickets:
+        condition: service_healthy
+      tickets:
+        condition: service_started
+    networks:
+      - cloud-net
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: api-gateway
     ports:
       - "8080:8080"
+    environment:
+      SERVER_PORT: 8080
+      BFF_SERVICE_URL: http://bff-service:8082
+      TICKETS_SERVICE_URL: http://tickets:8081
     depends_on:
-      rabbitmq:
-        condition: service_healthy
+      - bff-service
+      - tickets
+    networks:
+      - cloud-net
+
+networks:
+  cloud-net:
+    driver: bridge

@@ -1,0 +1,18 @@
+$kind: http-request
+description: ""
+url: http://localhost:8080/api/bff/compras
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"nombreEvento\": \"Concierto Rock\",\r
+
+    \  \"fechaEvento\": \"2026-12-30\",\r
+
+    \  \"cantidad\": 2,\r
+
+    \  \"precioUnitario\": 25000\r
+
+    }"
+order: 1000

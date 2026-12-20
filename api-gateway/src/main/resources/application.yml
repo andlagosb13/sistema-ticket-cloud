@@ -1,0 +1,19 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        # Rutas del BFF (orquesta eventos, compras y colas RabbitMQ)
+        - id: bff-service
+          uri: ${BFF_SERVICE_URL:http://bff-service:8082}
+          predicates:
+            - Path=/api/bff/**
+        # Rutas directas al backend de eventos/tickets (interno en :8081)
+        - id: tickets-service
+          uri: ${TICKETS_SERVICE_URL:http://tickets:8081}
+          predicates:
+            - Path=/api/tickets/**,/api/eventos/**
