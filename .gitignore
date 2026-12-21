@@ -1,4 +1,23 @@
+# Variables de entorno y credenciales sensibles
 .env
-.env.*
-!.env.example
+*.env
+
+# Wallet de Oracle Cloud
+wallet/
+
+# Compilados y dependencias de Maven/Java
 target/
+**/target/
+*.jar
+*.war
+*.class
+
+# Archivos de IDE y sistema operativo
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
